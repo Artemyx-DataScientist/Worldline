@@ -35,7 +35,8 @@ CI должен постоянно доказывать как минимум:
 
 > **CI PROVES A COMMIT. CD PUBLISHES AN EXPLICITLY SELECTED RELEASE.**
 
-Зелёный `master` означает проверенное состояние исходного дерева.
+`master` считается проверенным только для точного commit, прошедшего проверку.
+Само слияние не запускает повторный полный CI.
 
 Он НЕ означает автоматическую публикацию новой версии пользователям.
 
@@ -141,7 +142,7 @@ PR gate является главным developer feedback loop.
 
 доказать корректность интегрированного состояния default branch.
 
-Master gate может быть шире PR gate:
+Master gate запускается вручную на выбранной ревизии и может быть шире PR gate:
 
 - больше feature combinations;
 - больше platform coverage;
@@ -251,7 +252,8 @@ required platform gate, потому что требует Windows-hosted runner
 pwsh -NoProfile -File scripts/ci/Invoke-WorldlineCi.ps1 -Suite RealChromium
 ```
 
-Этот gate выполняется один раз на pull request и на `master`. Он остаётся
+Этот gate выполняется при переводе pull request в Ready for review; проверка
+`master` запускается вручную на выбранной ревизии. Gate остаётся
 fail-closed при отсутствии или невозможности запуска браузера; feature-gating
 теста не превращает пропущенный real-engine evidence в success.
 
@@ -452,6 +454,12 @@ lower-level suites.
 
 ## 6. Pull Request pipeline
 
+PR pipeline запускается при переводе Draft PR в Ready for review. Обычный push
+и создание или обновление Draft PR не запускают CI. Если PR создан сразу как
+Ready или изменён после проверки, его переводят в Draft и снова в Ready для
+проверки текущих head и base. Устаревший или пропущенный прогон не является
+приёмочным свидетельством.
+
 Целевая структура PR pipeline:
 
 ```text
@@ -500,7 +508,9 @@ PR CI:
 
 ## 7. Master pipeline
 
-Push в `master` запускает полный integration baseline.
+Push в `master`, включая merge, не запускает повторный полный integration
+baseline. Его можно запустить вручную на выбранной ветке или теге; SHA запуска
+должен соответствовать выбранному commit.
 
 Минимальный master gate:
 

@@ -7,4 +7,5 @@
   <Principle>Event sourcing is opt-in and must not automatically become the storage model for every domain.</Principle>
   <Principle>Workflow truth, architecture decisions, runtime truth, and CI policy have distinct owners.</Principle>
   <Principle>No green result may be obtained by silently skipping required evidence.</Principle>
+  <Principle>Acceptance CI is on demand: a pull request ready-for-review transition or manual dispatch selects the candidate; ordinary pushes, draft updates and merges do not trigger a repeat full CI. Preserve checks, security schedules and releases.</Principle>
 </GracePrinciples>
